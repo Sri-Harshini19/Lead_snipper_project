@@ -1,0 +1,5 @@
+The workflow monitors GitHub stargazers using a polling trigger. For each new user, the GitHub /users/{username} API is called to fetch profile details. A filter is applied to allow only users with more than 100 followers or 50 public repositories.
+
+To handle GitHub API rate limits, a delay node of 1–2 seconds was added between requests to prevent exceeding the limit. Additionally, the workflow minimizes API calls by filtering early.
+
+The AI node generates a short sales pitch using the user’s bio and company. Finally, the data is formatted and sent to Slack.

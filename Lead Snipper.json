@@ -1,0 +1,215 @@
+{
+  "name": "Lead Snipper",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cc6c72f0-b3a2-4760-be42-25696a16d943",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/n8n-io/n8n/stargazers",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "70290bdd-a0f6-4acd-bae9-966fd7231920",
+      "name": "HTTP Request",
+      "credentials": {
+        "githubApi": {
+          "id": "9eZOK0HjzNH0NwFY",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/users/{{$json[\"login\"]}}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "30e36d8c-de14-4d24-a906-e2ba131eeafb",
+      "name": "HTTP Request1",
+      "credentials": {
+        "githubApi": {
+          "id": "9eZOK0HjzNH0NwFY",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7ea9dc9b-3230-4880-8bd2-967c0ada8e6a",
+              "leftValue": "={{$json[\"followers\"]}}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            },
+            {
+              "id": "2aa5dd77-2a07-431e-a585-31f247ca2ae0",
+              "leftValue": "={{$json[\"public_repos\"]}}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "7f28489a-f896-4761-aae4-214607fc905e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"login\": \"octocat\",\n  \"name\": \"monalisa octocat\",\n  \"bio\": \"Interested in AI and Open Source\",\n  \"company\": \"GitHub\",\n  \"followers\": 120,\n  \"public_repos\": 52\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        928,
+        -96
+      ],
+      "id": "62a4e914-2620-4e47-b617-f2a299dbe3e9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0AP4EHB55X",
+          "mode": "list",
+          "cachedResultName": "high-value-leads"
+        },
+        "text": "=🚀 New High-Value Lead Detected!\n\n👤 Username: {{$json[\"login\"] || \"N/A\"}}\n👤 Name: {{$json[\"name\"] || \"N/A\"}}\n🧠 Bio: {{$json[\"bio\"] || \"N/A\"}}\n🏢 Company: {{$json[\"company\"] || \"N/A\"}}\n⭐ Followers: {{$json[\"followers\"] || 0}}\n📦 Public Repos: {{$json[\"public_repos\"] || 0}}\n\n💡 Sales Pitch:\nThis user is a highly active developer and a strong potential collaborator for our product.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1136,
+        -96
+      ],
+      "id": "773e3763-f5ed-4771-b64b-a9e28ee60aef",
+      "name": "Send a message",
+      "webhookId": "5849467b-3a92-4bb3-881e-8bd8f4d468dc",
+      "credentials": {
+        "slackApi": {
+          "id": "oQH3u56woTGpS9de",
+          "name": "Slack account 6"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f20f6e5e-b12e-48d1-a3ef-27f8349d9b6f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28b8845c784de0820e83f09db3c91e370f048f5d350f4a5fcecd5d7b426dc994"
+  },
+  "id": "Nb5Qza0usb0V0Z3s",
+  "tags": []
+}
